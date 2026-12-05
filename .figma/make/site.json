@@ -1,0 +1,11 @@
+{
+  "title": "Cardoso Mecânica",
+  "description": "Provides a simple, streamlined interface for users to input and manage text-based data efficiently, enhancing productivity and organization.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

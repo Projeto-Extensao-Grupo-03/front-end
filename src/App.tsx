@@ -335,8 +335,12 @@ type Mechanic = {
 type ServiceRow = {
   id: string
   backendId?: number
+  checkInId?: number
+  clientId?: number
+  vehicleId?: number
   customer: string
   car: string
+  plate?: string
   date: string
   value: string
   status: string
@@ -404,15 +408,21 @@ function formatApiDate(value: unknown): string {
       }).format(date)
 }
 
+function normalizeCpf(value: unknown): string {
+  return String(value ?? "").replace(/\D/g, "")
+}
+
 function normalizeClients(
   clientRecords: ApiRecord[],
   vehicleRecords: ApiRecord[],
 ): Client[] {
   const safeVehicles = Array.isArray(vehicleRecords) ? vehicleRecords : []
+  // ClienteResponse não traz o id. Quando o cliente possui veículo, o
+  // VeiculoResponse embute o Cliente completo e permite recuperar o id real.
   const cpfToClientId = new Map<string, number>()
   for (const vehicle of safeVehicles) {
     const owner = nestedRecord(vehicle, "cliente")
-    const cpf = apiString(owner, ["cpf"])
+    const cpf = normalizeCpf(apiString(owner, ["cpf"]))
     const ownerId = apiNumber(owner, ["id", "clienteId"])
     if (cpf && ownerId) cpfToClientId.set(cpf, ownerId)
   }
@@ -420,9 +430,10 @@ function normalizeClients(
   return (Array.isArray(clientRecords) ? clientRecords : []).map(
     (record, index) => {
     const cpf = apiString(record, ["cpf"], "")
+    const cpfKey = normalizeCpf(cpf)
     const id =
       apiNumber(record, ["id", "clienteId"]) ||
-      cpfToClientId.get(cpf) ||
+      cpfToClientId.get(cpfKey) ||
       index + 1
     const embeddedVehicles = toApiList(
       firstValue(record, ["veiculos", "vehicles"]),
@@ -432,7 +443,7 @@ function normalizeClients(
       return (
         apiNumber(vehicle, ["clienteId", "cliente_id"]) === id ||
         apiNumber(owner, ["id", "clienteId"]) === id ||
-        (cpf !== "" && apiString(owner, ["cpf"]) === cpf)
+        (cpfKey !== "" && normalizeCpf(apiString(owner, ["cpf"])) === cpfKey)
       )
     })
     const vehicles = [...embeddedVehicles, ...relatedVehicles]
@@ -517,14 +528,14 @@ function normalizeChecklists(records: ApiRecord[]): ChecklistRow[] {
         apiString(vehicle, ["placa"], "Sem placa"),
       ),
       date: formatApiDate(
-        firstValue(record, ["data", "dataCriacao", "createdAt"]),
+        firstValue(record, ["dataInspecao", "data", "dataCriacao", "createdAt"]),
       ),
       status: displayStatus(
         apiString(record, ["status"]),
         "Aguardando orçamento",
       ),
       entry: formatApiDate(
-        firstValue(record, ["data", "dataCriacao", "createdAt"]),
+        firstValue(record, ["dataInspecao", "data", "dataCriacao", "createdAt"]),
       ),
       km: apiString(record, ["kmVeiculo", "km"], apiString(vehicle, ["km"])),
       mechanic: apiString(mechanic, ["nome"], ""),
@@ -542,25 +553,52 @@ function normalizeChecklists(records: ApiRecord[]): ChecklistRow[] {
   })
 }
 
-function normalizeBudgets(records: ApiRecord[]): ServiceRow[] {
+type BudgetLookups = {
+  clients?: Client[]
+  checklists?: ChecklistRow[]
+}
+
+function normalizeBudgets(
+  records: ApiRecord[],
+  lookups: BudgetLookups = {},
+): ServiceRow[] {
   return records.map((record) => {
-    const client = nestedRecord(record, "cliente")
-    const vehicle = nestedRecord(record, "veiculo")
+    const embeddedClient = nestedRecord(record, "cliente")
+    const embeddedVehicle = nestedRecord(record, "veiculo")
     const id = apiNumber(record, ["id", "orcamentoId"])
     const value = apiNumber(record, ["total", "valorTotal", "precoFinal"])
+    const clientId = apiNumber(record, ["clienteId", "cliente_id"])
+    const vehicleId = apiNumber(record, ["veiculoId", "veiculo_id"])
+    const checkInId = apiNumber(record, ["checkInId", "checkinId", "check_in_id"])
+    const client = lookups.clients?.find((item) => item.id === clientId)
+    const vehicles = (lookups.clients ?? []).flatMap((item) => item.vehicles)
+    const vehicle = vehicles.find((item) => item.id === vehicleId)
+    const checklist = lookups.checklists?.find(
+      (item) => item.backendId === checkInId,
+    )
+    const plate = checklist?.plate || vehicle?.plate || ""
+    const customer =
+      checklist?.customer ||
+      client?.name ||
+      apiString(
+        record,
+        ["nomeCliente"],
+        apiString(embeddedClient, ["nome"], "Cliente"),
+      )
+    const model =
+      checklist?.car ||
+      apiString(record, ["modeloVeiculo"], "") ||
+      (vehicle?.model && vehicle.model !== vehicle.plate ? vehicle.model : "") ||
+      apiString(embeddedVehicle, ["modelo"], "")
     return {
       id: `#ORC-${String(id).padStart(4, "0")}`,
       backendId: id,
-      customer: apiString(
-        record,
-        ["nomeCliente"],
-        apiString(client, ["nome"], "Cliente"),
-      ),
-      car: apiString(
-        record,
-        ["modeloVeiculo"],
-        apiString(vehicle, ["modelo"], "Veículo"),
-      ),
+      checkInId: checkInId || undefined,
+      clientId: clientId || undefined,
+      vehicleId: vehicleId || undefined,
+      customer,
+      car: model || (plate ? "" : "Veículo"),
+      plate,
       date: formatApiDate(
         firstValue(record, ["dataCriacao", "createdAt", "data"]),
       ),
@@ -571,6 +609,25 @@ function normalizeBudgets(records: ApiRecord[]): ServiceRow[] {
       status: displayBudgetStatus(apiString(record, ["status"])),
     }
   })
+}
+
+// Um check-in que já possui orçamento não deve continuar aparecendo como
+// "Aguardando orçamento" nem permitir gerar um segundo orçamento.
+function markChecklistsWithBudget(
+  checklists: ChecklistRow[],
+  budgets: ServiceRow[],
+): ChecklistRow[] {
+  const budgetedCheckInIds = new Set(
+    budgets
+      .map((budget) => budget.checkInId)
+      .filter((id): id is number => typeof id === "number" && id > 0),
+  )
+  if (budgetedCheckInIds.size === 0) return checklists
+  return checklists.map((checklist) =>
+    checklist.backendId && budgetedCheckInIds.has(checklist.backendId)
+      ? { ...checklist, status: "Concluído" }
+      : checklist,
+  )
 }
 
 function isOrderStatus(status: string): boolean {
@@ -1334,9 +1391,7 @@ function Home({
   onOrders: () => void
 }) {
   const checklistsAwaitingBudget = checklists.filter(
-    (checklist) =>
-      checklist.status === "Aguardando orçamento" ||
-      checklist.status === "Concluído",
+    (checklist) => checklist.status === "Aguardando orçamento",
   )
   const budgetsWaiting = budgets.filter(
     (budget) => budget.status === "Aguardando aprovação",
@@ -1356,7 +1411,7 @@ function Home({
       key: `budget-${budget.id}`,
       customer: budget.customer,
       car: budget.car,
-      plate: "",
+      plate: budget.plate || "",
       reference: budget.id,
       pending: budget.status === "Aguardando aprovação" ? "Aguardando" : budget.status,
       return: budget.status,
@@ -1380,7 +1435,7 @@ function Home({
       key: `order-${order.id}`,
       customer: order.customer,
       car: order.car,
-      plate: "",
+      plate: order.plate || "",
       reference: order.id,
       pending: order.status,
       return: order.status,
@@ -2904,7 +2959,9 @@ function Budgets({
                   </td>
                   <td>
                     <strong>{row.customer}</strong>
-                    <small>{row.car}</small>
+                    <small>
+                      {[row.car, row.plate].filter(Boolean).join(" · ")}
+                    </small>
                   </td>
                   <td>{row.date}</td>
                   <td>
@@ -3035,7 +3092,9 @@ function Orders({
                   </td>
                   <td>
                     <strong>{row.customer}</strong>
-                    <small>{row.car}</small>
+                    <small>
+                      {[row.car, row.plate].filter(Boolean).join(" · ")}
+                    </small>
                   </td>
                   <td>{row.date}</td>
                   <td>
@@ -3572,14 +3631,26 @@ export default function App() {
             ? toApiList(mechanicsResult.value)
             : []
 
+        const normalizedClients =
+          clientsResult.status === "fulfilled"
+            ? normalizeClients(clientRecords, vehicleRecords)
+            : []
+        const normalizedChecklists =
+          checkinsResult.status === "fulfilled"
+            ? normalizeChecklists(checkinRecords)
+            : []
+        const normalizedBudgets =
+          budgetsResult.status === "fulfilled"
+            ? normalizeBudgets(budgetRecords, {
+                clients: normalizedClients,
+                checklists: normalizedChecklists,
+              })
+            : []
+
         if (clientsResult.status === "fulfilled") {
-          setClients(normalizeClients(clientRecords, vehicleRecords))
-        }
-        if (checkinsResult.status === "fulfilled") {
-          setChecklistRows(normalizeChecklists(checkinRecords))
+          setClients(normalizedClients)
         }
         if (budgetsResult.status === "fulfilled") {
-          const normalizedBudgets = normalizeBudgets(budgetRecords)
           setBudgetRows(
             normalizedBudgets.filter((budget) => !isOrderStatus(budget.status)),
           )
@@ -3587,6 +3658,14 @@ export default function App() {
             normalizedBudgets
               .filter((budget) => isOrderStatus(budget.status))
               .map(toOrderRow),
+          )
+        }
+        if (checkinsResult.status === "fulfilled") {
+          setChecklistRows(
+            markChecklistsWithBudget(
+              normalizedChecklists,
+              normalizedBudgets,
+            ),
           )
         }
         if (mechanicsResult.status === "fulfilled") {
@@ -3973,10 +4052,21 @@ export default function App() {
                   .createBudget(payload)
                   .then((created) => {
                     if (created) {
-                      setBudgetRows((current) => [
-                        ...normalizeBudgets([created]),
-                        ...current,
-                      ])
+                      const createdBudget = normalizeBudgets([created], {
+                        clients,
+                        checklists: checklistRows,
+                      })[0]
+                      if (createdBudget) {
+                        setBudgetRows((current) => [
+                          createdBudget,
+                          ...current,
+                        ])
+                        if (createdBudget.checkInId) {
+                          setChecklistRows((current) =>
+                            markChecklistsWithBudget(current, [createdBudget]),
+                          )
+                        }
+                      }
                     }
                     notify(
                       "Orçamento salvo e enviado para aprovação.",

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="<!-- figma:lang -->">
+<html lang="pt-BR">
   <head>
     <!-- figma:head-start -->
     <meta charset="UTF-8" />
@@ -11,6 +11,20 @@
     <!-- figma:body-start -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- VLibras: tradutor de Libras disponível em todas as páginas -->
+    <script>
+      function initVLibras() {
+        if (window.__vlibrasInitialized) return
+        if (!window.VLibras || !window.VLibras.Widget) return
+        window.__vlibrasInitialized = true
+        new window.VLibras.Widget("https://vlibras.gov.br/app")
+      }
+    </script>
+    <script
+      src="https://vlibras.gov.br/app/vlibras-plugin.js"
+      async
+      onload="initVLibras()"
+    ></script>
     <!-- figma:body-end -->
   </body>
 </html>

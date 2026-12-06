@@ -634,15 +634,17 @@ function normalizeClients(
   clientRecords: ApiRecord[],
   vehicleRecords: ApiRecord[],
 ): Client[] {
+  const safeVehicles = Array.isArray(vehicleRecords) ? vehicleRecords : []
   const cpfToClientId = new Map<string, number>()
-  for (const vehicle of vehicleRecords) {
+  for (const vehicle of safeVehicles) {
     const owner = nestedRecord(vehicle, "cliente")
     const cpf = apiString(owner, ["cpf"])
     const ownerId = apiNumber(owner, ["id", "clienteId"])
     if (cpf && ownerId) cpfToClientId.set(cpf, ownerId)
   }
 
-  return clientRecords.map((record, index) => {
+  return (Array.isArray(clientRecords) ? clientRecords : []).map(
+    (record, index) => {
     const cpf = apiString(record, ["cpf"], "")
     const id =
       apiNumber(record, ["id", "clienteId"]) ||
@@ -651,7 +653,7 @@ function normalizeClients(
     const embeddedVehicles = toApiList(
       firstValue(record, ["veiculos", "vehicles"]),
     )
-    const relatedVehicles = vehicleRecords.filter((vehicle) => {
+    const relatedVehicles = safeVehicles.filter((vehicle) => {
       const owner = nestedRecord(vehicle, "cliente")
       return (
         apiNumber(vehicle, ["clienteId", "cliente_id"]) === id ||
@@ -682,17 +684,20 @@ function normalizeClients(
       }))
     return {
       id,
-      name: apiString(record, ["nome", "name"], "Cliente sem nome"),
-      phone: apiString(record, ["numeroTelefone", "telefone", "phone"], "Não informado"),
-      email: apiString(record, ["email"], "Não informado"),
-      cpf: apiString(record, ["cpf"], "Não informado"),
-      dataNascimento: apiString(record, ["dataNascimento", "data_nascimento"], ""),
+      name: apiString(record, ["nome", "name"]) || "Cliente sem nome",
+      phone:
+        apiString(record, ["numeroTelefone", "telefone", "phone"]) || "",
+      email: apiString(record, ["email"]) || "",
+      cpf: apiString(record, ["cpf"]) || "",
+      dataNascimento:
+        apiString(record, ["dataNascimento", "data_nascimento"]) || "",
       since: formatApiDate(
         firstValue(record, ["dataNascimento", "data_nascimento", "createdAt"]),
       ),
-      vehicles,
+      vehicles: Array.isArray(vehicles) ? vehicles : [],
     }
-  })
+    },
+  )
 }
 
 function normalizeMechanic(record: MecanicoResponse | ApiRecord): Mechanic {
@@ -1302,11 +1307,11 @@ function ClientForm({
   const [dataNascimento, setDataNascimento] = useState(
     client?.dataNascimento || "",
   )
-  const [model, setModel] = useState(client?.vehicles[0]?.model || "")
-  const [year, setYear] = useState(client?.vehicles[0]?.year || "")
-  const [plate, setPlate] = useState(client?.vehicles[0]?.plate || "")
-  const [chassi, setChassi] = useState(client?.vehicles[0]?.chassi || "")
-  const [km, setKm] = useState(client?.vehicles[0]?.km || "")
+  const [model, setModel] = useState(client?.vehicles?.[0]?.model || "")
+  const [year, setYear] = useState(client?.vehicles?.[0]?.year || "")
+  const [plate, setPlate] = useState(client?.vehicles?.[0]?.plate || "")
+  const [chassi, setChassi] = useState(client?.vehicles?.[0]?.chassi || "")
+  const [km, setKm] = useState(client?.vehicles?.[0]?.km || "")
   const submit = (event: FormEvent) => {
     event.preventDefault()
     onSave({
@@ -1319,14 +1324,14 @@ function ClientForm({
       since: client?.since || "Hoje",
       vehicles: [
         {
-          id: client?.vehicles[0]?.id || Date.now(),
+          id: client?.vehicles?.[0]?.id || Date.now(),
           model,
           year,
           plate: plate.toUpperCase(),
           chassi,
           km,
         },
-        ...(client?.vehicles.slice(1) || []),
+        ...(client?.vehicles?.slice(1) || []),
       ],
     })
   }
@@ -1454,8 +1459,10 @@ function Clients({
   const [selectedId, setSelectedId] = useState<number | null>(clients[0]?.id)
   const [editing, setEditing] = useState<Client | "new" | null>(null)
   const filtered = clients.filter((client) =>
-    `${client.name} ${client.phone} ${client.email} ${client.vehicles
-      .map((vehicle) => `${vehicle.model} ${vehicle.plate}`)
+    `${client.name ?? ""} ${client.phone ?? ""} ${client.email ?? ""} ${(
+      client.vehicles ?? []
+    )
+      .map((vehicle) => `${vehicle.model ?? ""} ${vehicle.plate ?? ""}`)
       .join(" ")}`
       .toLowerCase()
       .includes(query.toLowerCase()),
@@ -1496,7 +1503,7 @@ function Clients({
           </div>
           <div className="client-list">
             {filtered.map((client) => {
-              const vehicle = client.vehicles[0]
+              const vehicle = client.vehicles?.[0]
               return (
                 <button
                   className={`client-row ${
@@ -1506,21 +1513,24 @@ function Clients({
                   onClick={() => setSelectedId(client.id)}
                 >
                   <span className="client-initials">
-                    {client.name
+                    {(client.name ?? "")
                       .split(" ")
                       .slice(0, 2)
                       .map((part) => part[0])
                       .join("")}
                   </span>
                   <span className="client-primary">
-                    <strong>{client.name}</strong>
-                    <small>{client.phone}</small>
+                    <strong>{client.name ?? ""}</strong>
+                    <small>{client.phone ?? ""}</small>
                   </span>
                   <span className="client-vehicle">
                     <strong>
-                      {vehicle.model} {vehicle.year}
+                      {vehicle
+                        ? `${vehicle.model ?? ""} ${vehicle.year ?? ""}`.trim() ||
+                          "Sem veículo"
+                        : "Sem veículo"}
                     </strong>
-                    <small>{vehicle.plate}</small>
+                    <small>{vehicle?.plate ?? ""}</small>
                   </span>
                   <Icon name="chevron" size={17} />
                 </button>
@@ -1540,16 +1550,16 @@ function Clients({
             <>
               <div className="client-detail-hero">
                 <span className="profile-avatar">
-                  {selected.name
+                  {(selected.name ?? "")
                     .split(" ")
                     .slice(0, 2)
                     .map((part) => part[0])
                     .join("")}
                 </span>
                 <div>
-                  <Text className="section-title large">{selected.name}</Text>
+                  <Text className="section-title large">{selected.name ?? ""}</Text>
                   <Text className="muted small">
-                    Cliente desde {selected.since}
+                    Cliente desde {selected.since ?? ""}
                   </Text>
                 </div>
                 <button
@@ -1566,7 +1576,7 @@ function Clients({
                   </span>
                   <div>
                     <small>TELEFONE</small>
-                    <strong>{selected.phone}</strong>
+                    <strong>{selected.phone ?? ""}</strong>
                   </div>
                 </div>
                 <div>
@@ -1575,7 +1585,7 @@ function Clients({
                   </span>
                   <div>
                     <small>E-MAIL</small>
-                    <strong>{selected.email}</strong>
+                    <strong>{selected.email ?? ""}</strong>
                   </div>
                 </div>
                 <div>
@@ -1584,7 +1594,7 @@ function Clients({
                   </span>
                   <div>
                     <small>CPF</small>
-                    <strong>{selected.cpf}</strong>
+                    <strong>{selected.cpf ?? ""}</strong>
                   </div>
                 </div>
               </div>
@@ -1593,8 +1603,8 @@ function Clients({
                   <div>
                     <Text className="section-title">Veículos</Text>
                     <Text className="muted small">
-                      {selected.vehicles.length}{" "}
-                      {selected.vehicles.length === 1
+                      {(selected.vehicles ?? []).length}{" "}
+                      {(selected.vehicles ?? []).length === 1
                         ? "veículo cadastrado"
                         : "veículos cadastrados"}
                     </Text>
@@ -1607,20 +1617,20 @@ function Clients({
                     <Icon name="car" size={17} />
                   </button>
                 </div>
-                {selected.vehicles.map((vehicle) => (
+                {(selected.vehicles ?? []).map((vehicle) => (
                   <div className="detail-vehicle-card" key={vehicle.id}>
                     <span className="vehicle-icon">
                       <Icon name="car" />
                     </span>
                     <div>
                       <strong>
-                        {vehicle.model} {vehicle.year}
+                        {vehicle.model ?? ""} {vehicle.year ?? ""}
                       </strong>
-                      <small>{vehicle.plate}</small>
+                      <small>{vehicle.plate ?? ""}</small>
                     </div>
                     <div>
                       <small>QUILOMETRAGEM</small>
-                      <strong>{vehicle.km} km</strong>
+                      <strong>{vehicle.km ?? "0"} km</strong>
                     </div>
                   </div>
                 ))}

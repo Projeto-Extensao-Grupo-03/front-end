@@ -301,83 +301,6 @@ type ChecklistRow = {
   items?: ChecklistItem[]
 }
 
-// Builds a full inspection result where only the listed items have problems.
-function mockChecklistItems(issues: Record<string, string>): ChecklistItem[] {
-  return checklistSections.flatMap((section) =>
-    section.items.map((title) => ({
-      topic: section.title,
-      title,
-      issue: title in issues,
-      note: issues[title] || "",
-    })),
-  )
-}
-
-const initialChecklists: ChecklistRow[] = [
-  {
-    id: "#CHK-0248",
-    customer: "Marcos Oliveira",
-    car: "Honda Civic 2020",
-    plate: "GDX-4F91",
-    date: "Hoje, 09:42",
-    status: "Aguardando orçamento",
-    entry: "Hoje às 09:42",
-    km: "68.420",
-    mechanic: "Jorge Mendes",
-    mechanicCode: "MEC-042",
-    items: mockChecklistItems({
-      "Palhetas / Limpador de para-brisa":
-        "Palheta do motorista ressecada, deixando faixas no vidro.",
-      Pneus: "Dianteiro esquerdo com desgaste irregular na banda externa.",
-    }),
-  },
-  {
-    id: "#CHK-0247",
-    customer: "Fernanda Lima",
-    car: "Volkswagen T-Cross",
-    plate: "RTY-8B23",
-    date: "Hoje, 08:15",
-    status: "Em inspeção",
-    entry: "Hoje às 08:15",
-    km: "31.880",
-    mechanic: "Jorge Mendes",
-    mechanicCode: "MEC-042",
-    items: mockChecklistItems({
-      Bateria: "Polos com oxidação; recomendada limpeza e teste de carga.",
-    }),
-  },
-  {
-    id: "#CHK-0246",
-    customer: "Carlos Souza",
-    car: "Chevrolet Onix 2019",
-    plate: "BCA-1D77",
-    date: "Ontem, 16:28",
-    status: "Aguardando orçamento",
-    entry: "Ontem às 16:28",
-    km: "82.105",
-    mechanic: "Jorge Mendes",
-    mechanicCode: "MEC-042",
-    items: mockChecklistItems({
-      "Freio de estacionamento": "Curso da alavanca acima do normal.",
-      "Sistema de freio": "Pastilhas dianteiras abaixo do limite mínimo.",
-      "Vazamentos em geral": "Leve vazamento de óleo na região do cárter.",
-    }),
-  },
-  {
-    id: "#CHK-0245",
-    customer: "Juliana Alves",
-    car: "Toyota Corolla 2022",
-    plate: "EJK-9H01",
-    date: "Ontem, 14:05",
-    status: "Concluído",
-    entry: "Ontem às 14:05",
-    km: "28.730",
-    mechanic: "Jorge Mendes",
-    mechanicCode: "MEC-042",
-    items: mockChecklistItems({}),
-  },
-]
-
 type Vehicle = {
   id: number
   model: string
@@ -409,101 +332,6 @@ type Mechanic = {
   numeroTelefone: string
 }
 
-const initialClients: Client[] = [
-  {
-    id: 1,
-    name: "Marcos Oliveira",
-    phone: "(11) 98842-1098",
-    email: "marcos.oliveira@email.com",
-    cpf: "384.***.***-09",
-    since: "12 Fev 2023",
-    vehicles: [
-      {
-        id: 1,
-        model: "Honda Civic",
-        year: "2020",
-        plate: "GDX-4F91",
-        km: "68.420",
-      },
-    ],
-  },
-  {
-    id: 2,
-    name: "Fernanda Lima",
-    phone: "(11) 99728-4431",
-    email: "fernanda.lima@email.com",
-    cpf: "429.***.***-21",
-    since: "03 Ago 2023",
-    vehicles: [
-      {
-        id: 2,
-        model: "Volkswagen T-Cross",
-        year: "2022",
-        plate: "RTY-8B23",
-        km: "31.880",
-      },
-    ],
-  },
-  {
-    id: 3,
-    name: "Carlos Souza",
-    phone: "(11) 98124-5508",
-    email: "carlos.souza@email.com",
-    cpf: "201.***.***-44",
-    since: "19 Nov 2022",
-    vehicles: [
-      {
-        id: 3,
-        model: "Chevrolet Onix",
-        year: "2019",
-        plate: "BCA-1D77",
-        km: "82.105",
-      },
-      {
-        id: 4,
-        model: "Fiat Toro",
-        year: "2021",
-        plate: "QPR-7J12",
-        km: "47.210",
-      },
-    ],
-  },
-  {
-    id: 4,
-    name: "Juliana Alves",
-    phone: "(11) 99210-6734",
-    email: "juliana.alves@email.com",
-    cpf: "157.***.***-80",
-    since: "26 Jan 2024",
-    vehicles: [
-      {
-        id: 5,
-        model: "Toyota Corolla",
-        year: "2022",
-        plate: "EJK-9H01",
-        km: "28.730",
-      },
-    ],
-  },
-  {
-    id: 5,
-    name: "Ana Rodrigues",
-    phone: "(11) 98740-1128",
-    email: "ana.rodrigues@email.com",
-    cpf: "513.***.***-12",
-    since: "08 Mai 2024",
-    vehicles: [
-      {
-        id: 6,
-        model: "Hyundai HB20",
-        year: "2021",
-        plate: "FGH-5C44",
-        km: "39.550",
-      },
-    ],
-  },
-]
-
 type ServiceRow = {
   id: string
   backendId?: number
@@ -513,60 +341,6 @@ type ServiceRow = {
   value: string
   status: string
 }
-
-const initialBudgets: ServiceRow[] = [
-  {
-    id: "#ORC-1198",
-    customer: "Marcos Oliveira",
-    car: "Honda Civic 2020",
-    date: "18 Jun 2025",
-    value: "R$ 1.280,00",
-    status: "Aguardando aprovação",
-  },
-  {
-    id: "#ORC-1193",
-    customer: "Fernanda Lima",
-    car: "Volkswagen T-Cross 2022",
-    date: "13 Jun 2025",
-    value: "R$ 430,00",
-    status: "Cancelado",
-  },
-]
-
-const initialOrders: ServiceRow[] = [
-  {
-    id: "#OS-1197",
-    customer: "Ana Rodrigues",
-    car: "Hyundai HB20 2021",
-    date: "17 Jun 2025",
-    value: "R$ 740,00",
-    status: "Em serviço",
-  },
-  {
-    id: "#OS-1196",
-    customer: "Pedro Martins",
-    car: "Jeep Renegade 2019",
-    date: "16 Jun 2025",
-    value: "R$ 2.350,00",
-    status: "Em serviço",
-  },
-  {
-    id: "#OS-1195",
-    customer: "Juliana Alves",
-    car: "Toyota Corolla 2022",
-    date: "15 Jun 2025",
-    value: "R$ 560,00",
-    status: "Concluído",
-  },
-  {
-    id: "#OS-1194",
-    customer: "Roberto Nunes",
-    car: "Fiat Argo 2020",
-    date: "14 Jun 2025",
-    value: "R$ 890,00",
-    status: "Concluído",
-  },
-]
 
 function nestedRecord(record: ApiRecord, key: string): ApiRecord {
   const value = record[key]
@@ -1542,75 +1316,110 @@ function Metric({
 
 function Home({
   role,
+  checklists,
+  budgets,
+  orders,
   onCreate,
   onChecklists,
   onBudgets,
   onOrders,
 }: {
   role: Role
+  checklists: ChecklistRow[]
+  budgets: ServiceRow[]
+  orders: ServiceRow[]
   onCreate: () => void
   onChecklists: () => void
   onBudgets: () => void
   onOrders: () => void
 }) {
+  const checklistsAwaitingBudget = checklists.filter(
+    (checklist) =>
+      checklist.status === "Aguardando orçamento" ||
+      checklist.status === "Concluído",
+  )
+  const budgetsWaiting = budgets.filter(
+    (budget) => budget.status === "Aguardando aprovação",
+  )
+  const ordersInService = orders.filter(
+    (order) => order.status === "Em serviço",
+  )
+  const ordersCompleted = orders.filter(
+    (order) => order.status === "Concluído",
+  )
+  const ordersCancelled = budgets.filter(
+    (budget) => budget.status === "Cancelado",
+  )
+
   const highlights = [
-    {
-      customer: "Marcos Lima",
-      car: "Onix",
-      plate: "FHT-2841",
-      reference: "Orçamento #208",
-      pending: "Aguardando",
-      return: "Retorno combinado",
-      detail: "Hoje, 14h",
-      action: "Ver contato",
-      kind: "waiting",
-    },
-    {
-      customer: "Paula Souza",
-      car: "Corolla",
-      plate: "EQK-7C10",
-      reference: "Orçamento #206",
-      pending: "Aguardando",
-      return: "Enviado há 2 dias",
-      detail: "",
+    ...budgets.map((budget) => ({
+      key: `budget-${budget.id}`,
+      customer: budget.customer,
+      car: budget.car,
+      plate: "",
+      reference: budget.id,
+      pending: budget.status === "Aguardando aprovação" ? "Aguardando" : budget.status,
+      return: budget.status,
+      detail: budget.date,
       action: "Ver orçamento",
-      kind: "waiting",
-    },
-    {
-      customer: "Renato Alves",
-      car: "Gol",
-      plate: "DJP-4A87",
-      reference: "Checklist #104",
+      kind: "waiting" as const,
+    })),
+    ...checklistsAwaitingBudget.map((checklist) => ({
+      key: `checklist-${checklist.id}`,
+      customer: checklist.customer,
+      car: checklist.car,
+      plate: checklist.plate,
+      reference: checklist.id,
       pending: "Elaborar",
-      return: "Checklist concluído há 26 h",
-      detail: "",
+      return: checklist.status,
+      detail: checklist.date,
       action: "Elaborar orçamento",
-      kind: "create",
-    },
-    {
-      customer: "Carla Dias",
-      car: "HB20",
-      plate: "GBR-9E22",
-      reference: "Checklist #112",
-      pending: "Elaborar",
-      return: "Checklist concluído há 5 h",
-      detail: "",
-      action: "Elaborar orçamento",
-      kind: "create",
-    },
-    {
-      customer: "Sérgio Nunes",
-      car: "Argo",
-      plate: "FZM-3D56",
-      reference: "Checklist #115",
-      pending: "Elaborar",
-      return: "Checklist concluído há 1 h",
-      detail: "",
-      action: "Elaborar orçamento",
-      kind: "create",
-    },
+      kind: "create" as const,
+    })),
+    ...orders.map((order) => ({
+      key: `order-${order.id}`,
+      customer: order.customer,
+      car: order.car,
+      plate: "",
+      reference: order.id,
+      pending: order.status,
+      return: order.status,
+      detail: order.date,
+      action: "Ver serviço",
+      kind: "order" as const,
+    })),
+  ].slice(0, 8)
+
+  const inShopCount = orders.filter(
+    (order) => order.status !== "Concluído" && order.status !== "Cancelado",
+  ).length
+  const todayLabel = new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(new Date())
+  const deliveredToday = ordersCompleted.filter(
+    (order) => order.date === todayLabel,
+  ).length
+
+  const approvedCount = orders.length
+  const partialCount = 0
+  const refusedCount = ordersCancelled.length
+  const waitingCount = budgetsWaiting.length
+  const resultTotal = approvedCount + partialCount + refusedCount + waitingCount
+  const percent = (value: number) =>
+    resultTotal ? Math.round((value / resultTotal) * 100) : 0
+  const barWidth = (value: number) =>
+    resultTotal ? `${(value / resultTotal) * 100}%` : "0%"
+
+  const ordersReady = Math.max(0, ordersCompleted.length - deliveredToday)
+  const stages: [string, string][] = [
+    [String(checklistsAwaitingBudget.length), "Orçamento a elaborar"],
+    [String(budgetsWaiting.length), "Aguardando resposta"],
+    [String(ordersInService.length), "Em execução"],
+    [String(ordersReady), "Pronto para retirada"],
+    [String(deliveredToday), "Entregue hoje"],
   ]
-  const rows = highlights
   return (
     <div className="page-content dashboard-page">
       <div className="dashboard-welcome">
@@ -1625,19 +1434,19 @@ function Home({
       </div>
       <section className="attention-grid">
         <article className="attention-card red">
-          <strong>3</strong>
+          <strong>{checklistsAwaitingBudget.length}</strong>
           <h2>Orçamentos a elaborar</h2>
           <p>Checklist concluído, sem orçamento.</p>
           <button onClick={onChecklists}>Ver checklists →</button>
         </article>
         <article className="attention-card amber">
-          <strong>2</strong>
+          <strong>{budgetsWaiting.length}</strong>
           <h2>Aguardando resposta</h2>
           <p>Enviados, sem resposta do cliente.</p>
           <button onClick={onBudgets}>Ver orçamentos →</button>
         </article>
         <article className="attention-card orange">
-          <strong>6</strong>
+          <strong>{ordersInService.length}</strong>
           <h2>Serviços em andamento</h2>
           <p>O.S. aprovadas, em execução.</p>
           <button onClick={onOrders}>Ver serviços →</button>
@@ -1662,14 +1471,15 @@ function Home({
               </tr>
             </thead>
             <tbody>
-              {rows.map((item) => (
-                <tr key={`${item.customer}-${item.plate}`}>
+              {highlights.map((item) => (
+                <tr key={item.key}>
                   <td>
                     <strong>
-                      {item.customer} · {item.car}
+                      {item.customer}
+                      {item.car ? ` · ${item.car}` : ""}
                     </strong>
                     <small>
-                      {item.plate} · {item.reference}
+                      {[item.plate, item.reference].filter(Boolean).join(" · ")}
                     </small>
                   </td>
                   <td>
@@ -1688,13 +1498,26 @@ function Home({
                   <td>
                     <button
                       className="dashboard-row-action"
-                      onClick={item.kind === "create" ? onCreate : onBudgets}
+                      onClick={
+                        item.kind === "create"
+                          ? onCreate
+                          : item.kind === "order"
+                            ? onOrders
+                            : onBudgets
+                      }
                     >
                       {item.action}
                     </button>
                   </td>
                 </tr>
               ))}
+              {highlights.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="dashboard-empty">
+                    Nenhum atendimento em destaque no momento.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -1703,17 +1526,12 @@ function Home({
         <div className="dashboard-panel-head">
           <Text className="section-title">Etapas dos serviços</Text>
           <Text className="muted dashboard-helper">
-            13 veículos na oficina agora. Entregues aparecem à parte.
+            {inShopCount} {inShopCount === 1 ? "veículo" : "veículos"} na
+            oficina agora. Entregues aparecem à parte.
           </Text>
         </div>
         <div className="stage-grid">
-          {[
-            ["3", "Orçamento a elaborar"],
-            ["2", "Aguardando resposta"],
-            ["6", "Em execução"],
-            ["2", "Pronto para retirada"],
-            ["1", "Entregue hoje"],
-          ].map(([amount, label], index) => (
+          {stages.map(([amount, label], index) => (
             <button
               key={label}
               className={index === 4 ? "delivered" : ""}
@@ -1735,32 +1553,54 @@ function Home({
         <div className="panel performance-card">
           <div className="time-metric">
             <small>Tempo médio para enviar o orçamento</small>
-            <strong>3h30</strong>
+            <strong>—</strong>
             <p>Do checklist concluído ao primeiro envio ao cliente.</p>
           </div>
           <div className="results-metric">
-            <small>Resultado dos 50 orçamentos enviados no período</small>
+            <small>
+              Resultado dos {resultTotal} orçamentos enviados no período
+            </small>
             <div className="result-bar" aria-label="Resultados dos orçamentos">
-              <span className="approved" />
-              <span className="partial" />
-              <span className="refused" />
-              <span className="waiting" />
+              <span
+                className="approved"
+                style={{ width: barWidth(approvedCount) }}
+              />
+              <span
+                className="partial"
+                style={{ width: barWidth(partialCount) }}
+              />
+              <span
+                className="refused"
+                style={{ width: barWidth(refusedCount) }}
+              />
+              <span
+                className="waiting"
+                style={{ width: barWidth(waitingCount) }}
+              />
             </div>
             <div className="result-legend">
               <span>
-                <strong>30 · 60%</strong>
+                <strong>
+                  {approvedCount} · {percent(approvedCount)}%
+                </strong>
                 Aprovados integralmente
               </span>
               <span>
-                <strong>10 · 20%</strong>
+                <strong>
+                  {partialCount} · {percent(partialCount)}%
+                </strong>
                 Aprovados parcialmente
               </span>
               <span>
-                <strong>8 · 16%</strong>
+                <strong>
+                  {refusedCount} · {percent(refusedCount)}%
+                </strong>
                 Recusados
               </span>
               <span>
-                <strong>2 · 4%</strong>
+                <strong>
+                  {waitingCount} · {percent(waitingCount)}%
+                </strong>
                 Aguardando resposta
               </span>
             </div>
@@ -1930,9 +1770,11 @@ function ClientForm({
 
 function Clients({
   clients,
+  budgets,
   onSave,
 }: {
   clients: Client[]
+  budgets: ServiceRow[]
   onSave: (client: Client, isNew: boolean) => void
 }) {
   const [query, setQuery] = useState("")
@@ -1948,6 +1790,9 @@ function Clients({
       .includes(query.toLowerCase()),
   )
   const selected = clients.find((client) => client.id === selectedId)
+  const lastBudget = selected
+    ? budgets.find((budget) => budget.customer === selected.name)
+    : undefined
   return (
     <div className="page-content">
       <div className="welcome-row">
@@ -2119,12 +1964,18 @@ function Clients({
                 <div className="detail-section-head">
                   <div>
                     <Text className="section-title">Último orçamento</Text>
-                    <Text className="muted small">18 Jun 2025 · #ORC-1198</Text>
+                    <Text className="muted small">
+                      {lastBudget
+                        ? `${lastBudget.date} · ${lastBudget.id}`
+                        : "Nenhum orçamento registrado"}
+                    </Text>
                   </div>
-                  <Status>Aguardando aprovação</Status>
+                  {lastBudget && <Status>{lastBudget.status}</Status>}
                 </div>
                 <Text className="history-copy">
-                  Revisão preventiva e avaliação do sistema de freio.
+                  {lastBudget
+                    ? `${lastBudget.car} · ${lastBudget.value}`
+                    : "Os orçamentos deste cliente aparecerão aqui."}
                 </Text>
               </div>
             </>
@@ -2562,7 +2413,6 @@ function Checklist({
           </Select>
           <Input
             label="Código do funcionário"
-            defaultValue="MEC-042"
             disabled={step > 0}
           />
           <Select
@@ -3254,30 +3104,32 @@ function Quote({
     (checklist) => checklist.status === "Aguardando orçamento",
   )
   const [selectedChecklistId, setSelectedChecklistId] = useState(checklistId)
+  const emptyChecklist: ChecklistRow = {
+    id: "",
+    customer: "",
+    car: "",
+    plate: "",
+    date: "",
+    status: "",
+  }
   const selectedChecklist =
     quoteChecklists.find((checklist) => checklist.id === selectedChecklistId) ||
     quoteChecklists[0] ||
     checklists[0] ||
-    initialChecklists[0]
+    emptyChecklist
   const selectedClient = clients.find(
     (client) =>
       client.id === selectedChecklist.clientId ||
       client.name === selectedChecklist.customer,
   )
-  const [services, setServices] = useState([
+  const [services, setServices] = useState<
     {
-      description: "Pastilhas de freio dianteiras",
-      qty: 1,
-      partValue: 280,
-      laborValue: 140,
-    },
-    {
-      description: "Troca de óleo 5W30 + filtro",
-      qty: 1,
-      partValue: 230,
-      laborValue: 80,
-    },
-  ])
+      description: string
+      qty: number
+      partValue: number
+      laborValue: number
+    }[]
+  >([])
   const partsTotal = useMemo(
     () =>
       services.reduce(
@@ -3318,7 +3170,7 @@ function Quote({
         </div>
         <div className="quote-id">
           <span>ORÇAMENTO</span>
-          <strong>#ORC-1201</strong>
+          <strong>—</strong>
         </div>
       </div>
       <div className="quote-layout">
@@ -3344,16 +3196,8 @@ function Quote({
                     </option>
                   ))}
                 </Select>
-                <Input
-                  label="Data de entrada"
-                  type="date"
-                  defaultValue="2025-06-18"
-                />
-                <Input
-                  label="Previsão de saída"
-                  type="date"
-                  defaultValue="2025-06-20"
-                />
+                <Input label="Data de entrada" type="date" />
+                <Input label="Previsão de saída" type="date" />
               </div>
             </div>
           </section>
@@ -3380,7 +3224,6 @@ function Quote({
               </div>
               <TextArea
                 label="Relato do cliente"
-                defaultValue="Ruído metálico ao frear e revisão preventiva de 70 mil km."
                 rows={3}
               />
             </div>
@@ -3674,17 +3517,23 @@ export default function App() {
   const [authed, setAuthed] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [toast, setToast] = useState("")
-  const [clients, setClients] = useState(initialClients)
+  const [clients, setClients] = useState<Client[]>([])
   const [mechanics, setMechanics] = useState<Mechanic[]>([])
-  const [checklistRows, setChecklistRows] = useState(initialChecklists)
-  const [budgetRows, setBudgetRows] = useState(initialBudgets)
-  const [orderRows, setOrderRows] = useState(initialOrders)
-  const [mechanicId, setMechanicId] = useState(1)
-  const [quoteChecklistId, setQuoteChecklistId] = useState("#CHK-0248")
+  const [checklistRows, setChecklistRows] = useState<ChecklistRow[]>([])
+  const [budgetRows, setBudgetRows] = useState<ServiceRow[]>([])
+  const [orderRows, setOrderRows] = useState<ServiceRow[]>([])
+  const [mechanicId, setMechanicId] = useState(0)
+  const [quoteChecklistId, setQuoteChecklistId] = useState("")
   const [quoteReturn, setQuoteReturn] = useState<Screen>("budgets")
 
   useEffect(() => {
     if (!authed) return
+    setClients([])
+    setMechanics([])
+    setChecklistRows([])
+    setBudgetRows([])
+    setOrderRows([])
+    setMechanicId(0)
     let active = true
     Promise.allSettled([
       api.listClients(),
@@ -3740,10 +3589,10 @@ export default function App() {
               .map(toOrderRow),
           )
         }
-        if (mechanicRecords.length) {
+        if (mechanicsResult.status === "fulfilled") {
           const normalizedMechanics = mechanicRecords.map(normalizeMechanic)
           setMechanics(normalizedMechanics)
-          setMechanicId(normalizedMechanics[0]?.id || 1)
+          setMechanicId(normalizedMechanics[0]?.id || 0)
         }
       },
     )
@@ -3877,6 +3726,9 @@ export default function App() {
           {screen === "home" && (
             <Home
               role={role}
+              checklists={checklistRows}
+              budgets={budgetRows}
+              orders={orderRows}
               onCreate={() => {
                 if (role === "admin") {
                   setQuoteReturn("budgets")
@@ -3937,6 +3789,7 @@ export default function App() {
           {screen === "clients" && (
             <Clients
               clients={clients}
+              budgets={budgetRows}
               onSave={(client, isNew) => {
                 setClients((current) => {
                   const exists = current.some((item) => item.id === client.id)

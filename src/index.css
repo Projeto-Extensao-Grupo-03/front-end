@@ -55,6 +55,50 @@
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 
+/* Institutional */
+.institutional-page { min-height: 100vh; background: #f3f1ed; color: var(--ink); }
+.institutional-header { height: 88px; padding: 0 clamp(24px, 5vw, 76px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 40px; background: rgba(255,255,255,.96); border-bottom: 1px solid #e7e4df; position: relative; z-index: 2; }
+.institutional-header nav { display: flex; align-items: center; gap: 38px; }
+.institutional-header nav a { color: #4b515b; font-size: 13px; font-weight: 700; transition: color .18s ease; }
+.institutional-header nav a:hover { color: var(--brand); }
+.institutional-header > .btn { justify-self: end; min-width: 164px; }
+.institutional-hero { min-height: calc(100vh - 88px); position: relative; display: flex; align-items: center; overflow: hidden; padding: 90px clamp(24px, 7vw, 108px); color: white; background: linear-gradient(90deg, rgba(10,12,15,.95) 0%, rgba(10,12,15,.86) 36%, rgba(10,12,15,.25) 72%, rgba(10,12,15,.14) 100%), url('/images/oficina-equipe.png') center/cover; }
+.institutional-hero::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 64px 64px; mask-image: linear-gradient(90deg, black, transparent 70%); }
+.institutional-hero-content { width: min(680px, 65vw); position: relative; z-index: 1; }
+.institutional-kicker { display: flex; align-items: center; gap: 13px; color: #ff646c; font-size: 11px; font-weight: 800; letter-spacing: .18em; margin-bottom: 28px; }
+.institutional-kicker::before { content: ''; width: 34px; height: 2px; background: var(--brand); }
+.institutional-hero h1 { font: 800 clamp(56px, 6.2vw, 94px)/.94 'Manrope'; letter-spacing: -.065em; }
+.institutional-hero h1 span { color: transparent; -webkit-text-stroke: 1.4px rgba(255,255,255,.78); }
+.institutional-hero-content > p { max-width: 600px; margin: 30px 0 34px; color: rgba(255,255,255,.72); font-size: clamp(16px, 1.35vw, 20px); line-height: 1.65; }
+.institutional-cta { min-width: 215px; min-height: 52px; justify-content: space-between; }
+.institutional-access-note { display: flex; align-items: center; gap: 8px; margin-top: 24px; color: rgba(255,255,255,.48); font-size: 11px; font-weight: 600; letter-spacing: .03em; }
+.institutional-hero-index { position: absolute; z-index: 1; right: clamp(30px, 5vw, 76px); bottom: 54px; display: grid; grid-template-columns: auto 72px auto; align-items: center; gap: 13px; color: rgba(255,255,255,.7); }
+.institutional-hero-index span { font: 700 12px 'Manrope'; }
+.institutional-hero-index i { display: block; height: 1px; background: rgba(255,255,255,.34); }
+.institutional-hero-index small { font-size: 9px; font-weight: 700; letter-spacing: .15em; }
+.institutional-modules { padding: 110px clamp(24px, 7vw, 108px) 120px; }
+.institutional-section-heading { display: grid; grid-template-columns: 1.4fr .7fr; align-items: end; gap: 70px; max-width: 1280px; margin: 0 auto 56px; }
+.institutional-section-heading h2, .institutional-flow h2 { max-width: 720px; font: 800 clamp(34px, 4vw, 56px)/1.08 'Manrope'; letter-spacing: -.045em; }
+.institutional-section-heading > p { color: var(--muted); font-size: 15px; line-height: 1.7; }
+.institutional-module-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; max-width: 1280px; margin: auto; background: #d8d5d0; border: 1px solid #d8d5d0; }
+.institutional-module-card { min-height: 310px; padding: 34px; background: #faf9f7; transition: background .2s ease, transform .2s ease; }
+.institutional-module-card:hover { position: relative; z-index: 1; background: white; transform: translateY(-5px); }
+.institutional-module-top { display: flex; align-items: center; justify-content: space-between; color: var(--brand); }
+.institutional-module-top > span { color: #a6a19a; font: 700 11px 'Manrope'; letter-spacing: .12em; }
+.institutional-module-card h3 { margin-top: 88px; font: 700 21px/1.25 'Manrope'; }
+.institutional-module-card > p { margin-top: 13px; max-width: 315px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.institutional-flow { display: grid; grid-template-columns: 1fr 1.15fr; gap: 70px; align-items: end; padding: 100px clamp(24px, 7vw, 108px); color: white; background: var(--dark); }
+.institutional-flow .eyebrow { color: #ff5b64; }
+.institutional-flow ol { grid-row: span 2; }
+.institutional-flow li { min-height: 90px; display: grid; grid-template-columns: 54px 1fr; align-items: center; gap: 18px; border-bottom: 1px solid rgba(255,255,255,.12); }
+.institutional-flow li:first-child { border-top: 1px solid rgba(255,255,255,.12); }
+.institutional-flow li span { color: #ff5b64; font: 700 11px 'Manrope'; }
+.institutional-flow li strong { font: 700 17px 'Manrope'; }
+.institutional-flow > .btn { justify-self: start; margin-top: 8px; }
+.institutional-footer { min-height: 118px; padding: 0 clamp(24px, 5vw, 76px); display: flex; align-items: center; gap: 44px; color: white; background: #101114; border-top: 1px solid rgba(255,255,255,.07); }
+.institutional-footer p { color: #8f939a; font-size: 12px; }
+.institutional-footer > span { margin-left: auto; color: #686c73; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+
 /* Login */
 .login-page { min-height: 100vh; display: grid; grid-template-columns: 54% 46%; background: white; }
 .login-visual { margin: 18px; min-height: calc(100vh - 36px); position: relative; overflow: hidden; padding: 44px 52px; color: white; background: linear-gradient(150deg, rgba(13, 15, 18, .86), rgba(15, 17, 21, .58)), url('https://images.unsplash.com/photo-1632823471565-1ecdf5c6d7f9?auto=format&fit=crop&w=1600&q=85') center/cover; }
@@ -68,6 +112,16 @@
 .visual-location { position: absolute; bottom: 36px; left: 52px; font-size: 10px; letter-spacing: .18em; color: rgba(255,255,255,.5); }
 .login-form-panel { display: grid; place-items: center; padding: 40px; }
 .login-form { width: min(100%, 410px); }
+.login-back { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 38px; color: #737b87; font-size: 12px; font-weight: 700; }
+.login-back svg { transform: rotate(180deg); }
+.login-back:hover { color: var(--brand); }
+.login-error { display: flex; align-items: flex-start; gap: 8px; margin: -4px 0 18px; padding: 11px 12px; border: 1px solid #f4c5c8; border-radius: 8px; color: #a80f18; background: #fff5f5; font-size: 12px; line-height: 1.45; }
+.login-error svg { flex: 0 0 auto; }
+.login-success { display: flex; align-items: flex-start; gap: 8px; margin: -4px 0 18px; padding: 11px 12px; border: 1px solid #bbebc9; border-radius: 8px; color: #15803d; background: #effaf3; font-size: 12px; line-height: 1.45; }
+.login-success svg { flex: 0 0 auto; }
+.register-links { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.register-links > span { color: #8a919b; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.register-links .text-link { font-size: 12px; }
 .login-title { font-size: 34px; }
 .login-intro { margin: 10px 0 29px; }
 .login-form .field { margin-bottom: 18px; }
@@ -414,6 +468,9 @@ tbody tr:hover { background: #fcfcfd; }
 .sidebar-overlay { display: none; }
 
 @media (max-width: 1100px) {
+  .institutional-header nav { display: none; }
+  .institutional-header { grid-template-columns: 1fr auto; }
+  .institutional-hero-content { width: min(680px, 75vw); }
   .metrics-grid { grid-template-columns: repeat(2, 1fr); }
   .attention-grid { gap: 14px; }
   .attention-card { padding: 21px; }
@@ -428,6 +485,22 @@ tbody tr:hover { background: #fcfcfd; }
 }
 
 @media (max-width: 800px) {
+  .institutional-header { height: 76px; padding: 0 20px; }
+  .institutional-header > .btn { min-width: 0; padding: 0 13px; }
+  .institutional-header > .btn svg { display: none; }
+  .institutional-hero { min-height: calc(100svh - 76px); padding: 76px 24px 54px; align-items: flex-end; background-position: 62% center; }
+  .institutional-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,10,12,.96), rgba(8,10,12,.25) 85%); }
+  .institutional-hero-content { width: 100%; z-index: 1; }
+  .institutional-hero h1 { font-size: clamp(48px, 13vw, 70px); }
+  .institutional-hero-index { display: none; }
+  .institutional-section-heading { grid-template-columns: 1fr; gap: 20px; }
+  .institutional-module-grid { grid-template-columns: 1fr; }
+  .institutional-module-card { min-height: 235px; }
+  .institutional-module-card h3 { margin-top: 50px; }
+  .institutional-flow { grid-template-columns: 1fr; gap: 42px; }
+  .institutional-flow ol { grid-row: auto; }
+  .institutional-footer { align-items: flex-start; flex-direction: column; gap: 17px; padding-top: 34px; padding-bottom: 34px; }
+  .institutional-footer > span { margin-left: 0; }
   .login-page { grid-template-columns: 1fr; }
   .login-visual { display: none; }
   .login-form-panel { min-height: 100vh; padding: 28px 22px; display: flex; flex-direction: column; justify-content: center; }
@@ -464,6 +537,16 @@ tbody tr:hover { background: #fcfcfd; }
 }
 
 @media (max-width: 560px) {
+  .institutional-header .logo-sub { display: none; }
+  .institutional-header .logo-mark { width: 34px; height: 34px; }
+  .institutional-header .logo-name { font-size: 14px; }
+  .institutional-header > .btn { min-height: 40px; font-size: 12px; }
+  .institutional-kicker { font-size: 9px; line-height: 1.5; }
+  .institutional-hero-content > p { font-size: 15px; }
+  .institutional-cta { width: 100%; }
+  .institutional-access-note { font-size: 10px; }
+  .institutional-modules { padding-top: 78px; padding-bottom: 82px; }
+  .institutional-flow { padding-top: 76px; padding-bottom: 76px; }
   .page-title { font-size: 25px; }
   .welcome-row, .checklist-top { align-items: stretch; flex-direction: column; }
   .dashboard-welcome { align-items: stretch; flex-direction: column; }

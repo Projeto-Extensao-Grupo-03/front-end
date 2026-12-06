@@ -6,9 +6,9 @@ import {
   useMemo,
   useState,
 } from "react"
-import { api, toApiList, type ApiRecord, type MecanicoResponse } from "./api"
+import { api, ApiError, toApiList, type ApiRecord, type MecanicoResponse } from "./api"
 
-type Screen = "login" | "home" | "checklists" | "new-checklist" | "clients" | "mechanics" | "profile" | "budgets" | "orders" | "quote"
+type Screen = "institutional" | "login" | "register-admin" | "register-mechanic" | "home" | "checklists" | "new-checklist" | "clients" | "mechanics" | "profile" | "budgets" | "orders" | "quote"
 type Role = "mechanic" | "admin"
 
 const mechanicEmails = ["jorge@cardosomecanica.com.br"]
@@ -827,7 +827,147 @@ function Status({ children }: { children: string }) {
   )
 }
 
-function Login({ onLogin }: { onLogin: (role: Role) => void }) {
+function Institutional({ onAccess }: { onAccess: () => void }) {
+  const modules: {
+    number: string
+    title: string
+    description: string
+    icon: IconName
+  }[] = [
+    {
+      number: "01",
+      title: "Inspeções padronizadas",
+      description:
+        "Checklists completos para registrar cada detalhe do veículo com segurança.",
+      icon: "check",
+    },
+    {
+      number: "02",
+      title: "Decisões mais ágeis",
+      description:
+        "Orçamentos organizados para acompanhar aprovações sem perder o contexto.",
+      icon: "money",
+    },
+    {
+      number: "03",
+      title: "Execução sob controle",
+      description:
+        "Ordens de serviço centralizadas, do diagnóstico à entrega das chaves.",
+      icon: "clipboard",
+    },
+  ]
+
+  return (
+    <main className="institutional-page">
+      <header className="institutional-header">
+        <Logo />
+        <nav aria-label="Navegação institucional">
+          <a href="#operacao">A operação</a>
+          <a href="#fluxo">Como funciona</a>
+        </nav>
+        <Button onClick={onAccess} variant="dark" icon="user">
+          Acessar sistema
+        </Button>
+      </header>
+
+      <section className="institutional-hero">
+        <div className="institutional-hero-content">
+          <Text className="institutional-kicker">
+            TECNOLOGIA PARA QUEM FAZ A OFICINA ACONTECER
+          </Text>
+          <h1>
+            Cada serviço.
+            <br />
+            <span>Sob controle.</span>
+          </h1>
+          <p>
+            O ambiente de trabalho da Cardoso Mecânica para conectar a equipe,
+            organizar a rotina e conduzir cada veículo com excelência.
+          </p>
+          <Button onClick={onAccess} icon="arrow" className="institutional-cta">
+            Entrar na plataforma
+          </Button>
+          <div className="institutional-access-note">
+            <Icon name="check" size={15} />
+            Acesso exclusivo para colaboradores autorizados
+          </div>
+        </div>
+        <div className="institutional-hero-index" aria-hidden="true">
+          <span>01</span>
+          <i />
+          <small>GESTÃO DE PONTA A PONTA</small>
+        </div>
+      </section>
+
+      <section className="institutional-modules" id="operacao">
+        <div className="institutional-section-heading">
+          <div>
+            <Text className="eyebrow">UMA ÚNICA OPERAÇÃO</Text>
+            <h2>Da entrada à entrega, todos no mesmo ritmo.</h2>
+          </div>
+          <p>
+            Informação clara para a administração e ferramentas objetivas para
+            quem está no dia a dia da oficina.
+          </p>
+        </div>
+        <div className="institutional-module-grid">
+          {modules.map((module) => (
+            <article className="institutional-module-card" key={module.number}>
+              <div className="institutional-module-top">
+                <span>{module.number}</span>
+                <Icon name={module.icon} size={24} />
+              </div>
+              <h3>{module.title}</h3>
+              <p>{module.description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="institutional-flow" id="fluxo">
+        <div>
+          <Text className="eyebrow">FLUXO CARDOSO</Text>
+          <h2>Clareza em cada etapa do serviço.</h2>
+        </div>
+        <ol>
+          <li>
+            <span>01</span>
+            <strong>Receber e inspecionar</strong>
+          </li>
+          <li>
+            <span>02</span>
+            <strong>Orçar e aprovar</strong>
+          </li>
+          <li>
+            <span>03</span>
+            <strong>Executar e acompanhar</strong>
+          </li>
+        </ol>
+        <Button onClick={onAccess} variant="secondary" icon="arrow">
+          Acessar minha área
+        </Button>
+      </section>
+
+      <footer className="institutional-footer">
+        <Logo light />
+        <p>Uso interno · Cardoso Mecânica</p>
+        <span>Organização, precisão e confiança.</span>
+      </footer>
+    </main>
+  )
+}
+
+function Login({
+  onLogin,
+  onBack,
+  onRegisterAdmin,
+  onRegisterMechanic,
+}: {
+  onLogin: (role: Role) => void
+  onBack: () => void
+  onRegisterAdmin: () => void
+  onRegisterMechanic: () => void
+}) {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const submit = async (e: FormEvent) => {
@@ -878,6 +1018,10 @@ function Login({ onLogin }: { onLogin: (role: Role) => void }) {
           <Logo />
         </div>
         <form className="login-form" onSubmit={submit}>
+          <button type="button" className="login-back" onClick={onBack}>
+            <Icon name="chevron" size={15} />
+            Voltar ao início
+          </button>
           <Text className="eyebrow">ÁREA RESTRITA</Text>
           <Text className="page-title login-title">Bem-vindo de volta</Text>
           <Text as="p" className="muted login-intro">
@@ -918,6 +1062,342 @@ function Login({ onLogin }: { onLogin: (role: Role) => void }) {
             disabled={loading}
           >
             {loading ? "Entrando..." : "Entrar"}
+          </Button>
+          <div className="register-links">
+            <span>Primeiro acesso?</span>
+            <button
+              type="button"
+              className="text-link"
+              onClick={onRegisterAdmin}
+            >
+              Cadastrar administrador
+            </button>
+            <button
+              type="button"
+              className="text-link"
+              onClick={onRegisterMechanic}
+            >
+              Cadastrar mecânico
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+  )
+}
+
+function authErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof ApiError) {
+    if (error.status === 400) {
+      return "Alguns dados estão inválidos. Confira os campos e tente novamente."
+    }
+    if (error.status === 401 || error.status === 403) {
+      return "Acesso não autorizado. Entre como administrador para realizar este cadastro."
+    }
+    if (error.status === 409) {
+      return "Este cadastro já existe no sistema."
+    }
+    return `${fallback} (código ${error.status})`
+  }
+  return fallback
+}
+
+function AuthVisualPanel() {
+  return (
+    <section className="login-visual">
+      <div className="visual-shade" />
+      <div className="login-brand">
+        <Logo light />
+      </div>
+      <div className="visual-copy">
+        <Text className="visual-kicker">{""}</Text>
+        <Text className="visual-title">
+          Mais agilidade.
+          <br />
+          Mais confiança.
+        </Text>
+        <Text as="p">
+          A oficina inteira em um só lugar, da entrada do veículo à entrega das
+          chaves.
+        </Text>
+      </div>
+      <Text className="visual-location">{""}</Text>
+    </section>
+  )
+}
+
+function RegisterAdmin({ onBack }: { onBack: () => void }) {
+  const [error, setError] = useState("")
+  const [success, setSuccess] = useState("")
+  const [loading, setLoading] = useState(false)
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    const formElement = event.currentTarget as HTMLFormElement
+    const form = new FormData(formElement)
+    const email = String(form.get("email") || "")
+      .trim()
+      .toLowerCase()
+    const senha = String(form.get("senha") || "")
+    const confirmarSenha = String(form.get("confirmarSenha") || "")
+
+    setError("")
+    setSuccess("")
+
+    if (!email) {
+      setError("Informe o e-mail do administrador.")
+      return
+    }
+    if (senha.length < 6 || senha.length > 20) {
+      setError("A senha deve ter entre 6 e 20 caracteres.")
+      return
+    }
+    if (senha !== confirmarSenha) {
+      setError("As senhas informadas não coincidem.")
+      return
+    }
+
+    setLoading(true)
+    try {
+      await api.register({ email, senha })
+      formElement.reset()
+      setSuccess(
+        "Administrador cadastrado com sucesso. Agora você já pode entrar no sistema.",
+      )
+    } catch (registerError) {
+      setError(
+        authErrorMessage(
+          registerError,
+          "Não foi possível cadastrar o administrador. Verifique se o e-mail já está em uso.",
+        ),
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <main className="login-page">
+      <AuthVisualPanel />
+      <section className="login-form-panel">
+        <div className="login-mobile-logo">
+          <Logo />
+        </div>
+        <form className="login-form" onSubmit={submit}>
+          <button type="button" className="login-back" onClick={onBack}>
+            <Icon name="chevron" size={15} />
+            Voltar ao login
+          </button>
+          <Text className="eyebrow">CADASTRO DE ACESSO</Text>
+          <Text className="page-title login-title">Novo administrador</Text>
+          <Text as="p" className="muted login-intro">
+            Crie um acesso com e-mail e senha para a gestão da oficina.
+          </Text>
+          <Input
+            label="Email"
+            name="email"
+            type="email"
+            placeholder="seuemail@exemplo.com"
+            autoComplete="email"
+            required
+          />
+          <Input
+            label="Senha"
+            name="senha"
+            type="password"
+            placeholder="De 6 a 20 caracteres"
+            autoComplete="new-password"
+            minLength={6}
+            maxLength={20}
+            required
+          />
+          <Input
+            label="Confirmar senha"
+            name="confirmarSenha"
+            type="password"
+            placeholder="Repita a senha"
+            autoComplete="new-password"
+            minLength={6}
+            maxLength={20}
+            required
+          />
+          {error && (
+            <div className="login-error" role="alert">
+              <Icon name="alert" size={17} />
+              {error}
+            </div>
+          )}
+          {success && (
+            <div className="login-success" role="status">
+              <Icon name="check" size={17} />
+              {success}
+            </div>
+          )}
+          <Button
+            type="submit"
+            icon="check"
+            className="login-submit"
+            disabled={loading}
+          >
+            {loading ? "Cadastrando..." : "Cadastrar administrador"}
+          </Button>
+        </form>
+      </section>
+    </main>
+  )
+}
+
+function RegisterMechanic({ onBack }: { onBack: () => void }) {
+  const [error, setError] = useState("")
+  const [success, setSuccess] = useState("")
+  const [loading, setLoading] = useState(false)
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    const formElement = event.currentTarget as HTMLFormElement
+    const form = new FormData(formElement)
+    const nome = String(form.get("nome") || "").trim()
+    const cpf = String(form.get("cpf") || "").replace(/\D/g, "")
+    const dataNascimento = String(form.get("dataNascimento") || "")
+    const email = String(form.get("email") || "")
+      .trim()
+      .toLowerCase()
+    const numeroTelefone = String(form.get("numeroTelefone") || "").replace(
+      /\D/g,
+      "",
+    )
+
+    setError("")
+    setSuccess("")
+
+    if (!nome) {
+      setError("Informe o nome completo do mecânico.")
+      return
+    }
+    if (cpf.length !== 11) {
+      setError("Informe um CPF válido com 11 dígitos.")
+      return
+    }
+    if (!dataNascimento) {
+      setError("Informe a data de nascimento.")
+      return
+    }
+    if (
+      Number.isNaN(new Date(`${dataNascimento}T00:00:00`).getTime()) ||
+      new Date(`${dataNascimento}T00:00:00`) >= new Date()
+    ) {
+      setError("A data de nascimento deve ser uma data válida no passado.")
+      return
+    }
+    if (!email) {
+      setError("Informe o e-mail do mecânico.")
+      return
+    }
+    if (numeroTelefone.length < 10 || numeroTelefone.length > 11) {
+      setError("Informe um telefone válido com DDD (10 ou 11 dígitos).")
+      return
+    }
+
+    setLoading(true)
+    try {
+      await api.createMechanic({
+        nome,
+        ativo: 1,
+        cpf,
+        dataNascimento,
+        email,
+        numeroTelefone,
+      })
+      formElement.reset()
+      setSuccess("Mecânico cadastrado com sucesso.")
+    } catch (registerError) {
+      setError(
+        authErrorMessage(
+          registerError,
+          "Não foi possível cadastrar o mecânico. Verifique se o CPF ou o e-mail já estão cadastrados.",
+        ),
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <main className="login-page">
+      <AuthVisualPanel />
+      <section className="login-form-panel">
+        <div className="login-mobile-logo">
+          <Logo />
+        </div>
+        <form className="login-form" onSubmit={submit}>
+          <button type="button" className="login-back" onClick={onBack}>
+            <Icon name="chevron" size={15} />
+            Voltar ao login
+          </button>
+          <Text className="eyebrow">CADASTRO DE MECÂNICO</Text>
+          <Text className="page-title login-title">Novo mecânico</Text>
+          <Text as="p" className="muted login-intro">
+            Inclua um profissional na equipe da oficina.
+          </Text>
+          <Input
+            label="Nome completo"
+            name="nome"
+            placeholder="Nome do mecânico"
+            autoComplete="name"
+            maxLength={100}
+            required
+          />
+          <Input
+            label="CPF"
+            name="cpf"
+            inputMode="numeric"
+            placeholder="000.000.000-00"
+            autoComplete="off"
+            required
+          />
+          <Input
+            label="Data de nascimento"
+            name="dataNascimento"
+            type="date"
+            max={new Date().toISOString().slice(0, 10)}
+            required
+          />
+          <Input
+            label="Email"
+            name="email"
+            type="email"
+            placeholder="seuemail@exemplo.com"
+            autoComplete="email"
+            required
+          />
+          <Input
+            label="Telefone"
+            name="numeroTelefone"
+            type="tel"
+            inputMode="numeric"
+            placeholder="(11) 99999-9999"
+            autoComplete="tel"
+            required
+          />
+          {error && (
+            <div className="login-error" role="alert">
+              <Icon name="alert" size={17} />
+              {error}
+            </div>
+          )}
+          {success && (
+            <div className="login-success" role="status">
+              <Icon name="check" size={17} />
+              {success}
+            </div>
+          )}
+          <Button
+            type="submit"
+            icon="check"
+            className="login-submit"
+            disabled={loading}
+          >
+            {loading ? "Cadastrando..." : "Cadastrar mecânico"}
           </Button>
         </form>
       </section>
@@ -3189,7 +3669,7 @@ function Toast({ children }: { children: string }) {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>("login")
+  const [screen, setScreen] = useState<Screen>("institutional")
   const [role, setRole] = useState<Role>("admin")
   const [authed, setAuthed] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -3282,7 +3762,7 @@ export default function App() {
     void api.logout().finally(() => {
       setAuthed(false)
       setRole("admin")
-      setScreen("login")
+      setScreen("institutional")
     })
   }
   const notify = (message: string, next: Screen) => {
@@ -3327,7 +3807,28 @@ export default function App() {
         setTimeout(() => setToast(""), 4000)
       })
   }
-  if (screen === "login") return <Login onLogin={login} />
+  if (screen === "institutional") {
+    return <Institutional onAccess={() => setScreen("login")} />
+  }
+  if (screen === "register-admin") {
+    return <RegisterAdmin onBack={() => setScreen("login")} />
+  }
+  if (screen === "register-mechanic") {
+    return <RegisterMechanic onBack={() => setScreen("login")} />
+  }
+  if (screen === "login") {
+    return (
+      <Login
+        onLogin={login}
+        onBack={() => setScreen("institutional")}
+        onRegisterAdmin={() => setScreen("register-admin")}
+        onRegisterMechanic={() => setScreen("register-mechanic")}
+      />
+    )
+  }
+  if (!authed) {
+    return <Institutional onAccess={() => setScreen("login")} />
+  }
   const headerTitle =
     screen === "home"
       ? "Visão geral"
@@ -3533,9 +4034,7 @@ export default function App() {
                   cpf: mechanic.cpf,
                   dataNascimento: mechanic.dataNascimento,
                   email: mechanic.email,
-                  numeroTelefone: Number(
-                    mechanic.numeroTelefone.replace(/\D/g, ""),
-                  ),
+                  numeroTelefone: mechanic.numeroTelefone.replace(/\D/g, ""),
                 }
                 void (async () => {
                   try {

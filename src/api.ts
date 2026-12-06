@@ -150,7 +150,7 @@ export interface MecanicoRequest {
   cpf: string
   dataNascimento: string
   email: string
-  numeroTelefone: number
+  numeroTelefone: string
 }
 
 export interface MecanicoResponse {
@@ -161,7 +161,7 @@ export interface MecanicoResponse {
   cpf: string
   dataNascimento: string
   email: string
-  numeroTelefone: number
+  numeroTelefone: string
 }
 
 export interface ItemCheckInRequest {
